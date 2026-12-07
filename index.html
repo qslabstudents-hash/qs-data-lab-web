@@ -14198,8 +14198,8 @@ C.push(this._fzCard('Carrier gas', g.carrierGas));
 C.push(this._fzCard('Carrier MO (sccm)', this._fzNum(g.carrierMO)));
 C.push(this._fzCard('Carrier Chal (sccm)', this._fzNum(g.carrierChal)));
 C.push(this._fzCard('Total carrier flow (sccm)', this._fzNum(g.carrierTotal)));
-C.push(this._fzCard('Pulse (sec)', null));
-C.push(this._fzCard('Interruption (sec)', null));
+C.push(this._fzCard('Pulse (sec)', this._fzNum(g.pulseOnSec)));
+C.push(this._fzCard('Interruption (sec)', this._fzNum(g.pulseOffSec)));
 C.push(this._fzCard('Repeat (회)', this._fzNum(g.repeat)));
 (g.precursors||[]).forEach(p=>{
 const unmapped=(p.mapped===false);
