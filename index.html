@@ -3992,7 +3992,29 @@ apiBase: "https://qs-data-lab-production.up.railway.app", chamber: "MOCVD-C", id
 { id: "ws2-mocvd",  material: "WS₂",   method: "MOCVD", description: "WS₂ MOCVD 공정·측정 데이터", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/ws2", chamber: "MOCVD-A", freeId: true, recSource: true, ws2Proc: true, altLink: "uploads/WS2 대시보드 (경량).html" },
 { id: "fese-mocvd", material: "FeSe", method: "MOCVD", description: "MOCVD로 성장한 FeSe", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/fese", chamber: "MOCVD-D", matQ: "fese", freeId: true, vizRecipe: true, idRe: "^R\\d+$" },
 { id: "fese-wse2-mocvd", material: "FeSe-WSe₂", method: "MOCVD", description: "MOCVD로 성장한 FeSe-WSe₂ 헤테로 구조", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/fese", chamber: "MOCVD-D", matQ: "fese_wse2", freeId: true, vizRecipe: true, idRe: "^RH\\d+$" },
-{ id: "cucrs2-tcvd", material: "CuCrS₂", method: "TCVD", description: "TCVD로 성장한 CuCrS₂ 공정·측정 데이터", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app", chamber: "TCVD-B", idPrefix: "CCS", idExample: "CCS12", fullHeader: true },
+{ id: "cucrs2-tcvd", material: "CuCrS₂", method: "TCVD", description: "TCVD로 성장한 CuCrS₂ 공정·측정 데이터", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app", chamber: "TCVD-B", idPrefix: "CS", idExample: "CS186", fullHeader: true,
+recipeParams: [
+{k:'cs_date',api:'synth_date',name:'Date',text:true},
+{k:'cs_sub',api:'substrate',name:'Substrate',text:true},
+{k:'cs_solv',api:'solvent',name:'Solvent',text:true},
+{k:'cs_conc',api:'conc_mm',name:'Conc.',unit:'mM',raw:'conc_raw'},
+{k:'cs_cucr',api:'cu_cr_ratio',name:'Cu:Cr',text:true},
+{k:'cs_spin',api:'spin_coating',name:'Spin coating',text:true},
+{k:'cs_soft',api:'soft_baking',name:'Soft baking',text:true},
+{k:'cs_z1',api:'zone1_temp_c',name:'Zone1',unit:'℃'},
+{k:'cs_z2',api:'zone2_temp_c',name:'Zone2',unit:'℃'},
+{k:'cs_ar',api:'ar_sccm',name:'Ar',unit:'sccm'},
+{k:'cs_h2',api:'h2_sccm',name:'H₂',unit:'sccm'},
+{k:'cs_p',api:'pressure_torr',name:'Pressure',unit:'Torr',raw:'pressure_raw'},
+{k:'cs_gt',api:'growth_time_min',name:'Growth time',unit:'min'},
+{k:'cs_op',api:'operator',name:'Operator',text:true},
+{k:'cs_ann',api:'annealing',name:'Annealing',text:true},
+{k:'cs_bsp',api:'both_side_polishing',name:'Both-side polishing',text:true},
+{k:'cs_spow',api:'s_powder_mg',name:'S powder',unit:'mg'},
+{k:'cs_nacl',api:'nacl',name:'NaCl',text:true},
+{k:'cs_note',api:'memo',name:'Note',text:true}
+],
+recipeCore: ['cs_date','cs_sub','cs_solv','cs_conc','cs_cucr','cs_spin','cs_soft','cs_z1','cs_z2','cs_ar','cs_h2','cs_p','cs_gt'] },
 ];
 METHOD_OPTIONS = ["MOCVD", "TCVD", "CVD", "Horizontal MOCVD", "Vertical MOCVD"];
 _SETS_KEY = "qslab_user_sets";
@@ -4606,10 +4628,12 @@ getRecipeCore(){
 { const T=this.state.recipeTable;
 if(T&&Array.isArray(T.default_columns)&&T.default_columns.length&&this.state.recipeColsSource!=='material'&&!this._srvSpec()&&!this._setParams()&&!this._mote2Active()){
 const d=this._shortCols(T.default_columns); if(d.length) return d; } }
-if(Array.isArray(this.state.recipeCoreKeys)) return this.state.recipeCoreKeys;
+if(Array.isArray(this.state.recipeCoreKeys)){ const SPk=((this._activeSetObj()||{}).id==='cucrs2-tcvd')?this._setParams():null; if(!SPk) return this.state.recipeCoreKeys;
+const ks=SPk.map(p=>p.k), f=this.state.recipeCoreKeys.filter(k=>ks.indexOf(k)>=0); return f.length?f:this._defaultRecipeCore(); }
 let v=null; try{ let s=localStorage.getItem(this._recipeCoreKeyEff());
 if(!s) s=localStorage.getItem(this._RECIPE_CORE_KEY);
 if(s){ const arr=JSON.parse(s); if(Array.isArray(arr)) v=this._shortCols(arr); } }catch(e){}
+{ const SPk=((this._activeSetObj()||{}).id==='cucrs2-tcvd')?this._setParams():null; if(SPk&&Array.isArray(v)){ const ks=SPk.map(p=>p.k); v=v.filter(k=>ks.indexOf(k)>=0); } }
 if(!Array.isArray(v)||!v.length) v=this._defaultRecipeCore();
 return v;
 }
@@ -7778,7 +7802,7 @@ const out=(_static?T.rows:this._withDeltas(T.rows, PAR)).map(row=>{
 const sid=row.sample_id;
 const hasProc=row.has_process!==false;
 const changed=row.changed||{};
-const pvals=row.params||{};
+const pvals=(((this._activeSetObj()||{}).id==='cucrs2-tcvd')&&row.synth_date!=null&&(row.params||{}).synth_date==null)?Object.assign({},row.params||{},{synth_date:row.synth_date}):(row.params||{});
 const _manualSet={};   // 레시피 표에서는 직접 입력 표시를 쓰지 않는다 (row.manual_fields 미사용)
 const _pv=(api)=>this._zoneVal(pvals,api);
 const _ch=(api)=>{ if(changed[api]!==undefined) return changed[api]; const src=this.ZONE_SRC[api]; return changed[src?src.key:api]; };
