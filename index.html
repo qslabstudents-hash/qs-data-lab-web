@@ -6535,7 +6535,7 @@ main:not(:has(.page-sticky-head)){--pgHead:0px;}
 
           <sc-if value="{{ ws2DetNoProc }}" hint-placeholder-val="{{ false }}"><section style="background:#fff;border:1px solid #ebeef2;border-radius:16px;padding:18px 20px;font-size:13px;color:#64748b;">이 런은 공정 데이터(.rec)가 아직 없어서 측정 데이터만 보입니다. 업로드 › 공정 데이터 에서 .rec 를 올리면 공정도 함께 보입니다.</section></sc-if>
           <sc-if value="{{ ws2DetShowProc }}" hint-placeholder-val="{{ true }}">
-          <iframe src="{{ ws2ProcSrc }}" title="공정 데이터" scrolling="no" style="width:100%;border:0;display:block;overflow:hidden;height:1400px;"></iframe>
+          <iframe src="{{ ws2ProcSrc }}" title="공정 데이터" scrolling="no" allow="clipboard-write" style="width:100%;border:0;display:block;overflow:hidden;height:1400px;"></iframe>
           </sc-if>
 
           <sc-if value="{{ ws2DetShowMeas }}" hint-placeholder-val="{{ true }}">
@@ -10594,7 +10594,7 @@ class Component extends DCLogic {
     // 접두사 문자열 비교는 쓰지 않는다: 'RH1'.startsWith('R') 이 참이라 FeSe 목록에 헤테로가 섞인다.
     // idRe: sample_id 정규식으로 두 세트를 가른다 — 공정 런이 0건이어도 측정만 있는 샘플(RH1)이 목록에 떠야 한다.
     { id: "fese-mocvd", material: "FeSe", method: "MOCVD", description: "MOCVD로 성장한 FeSe", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/fese", chamber: "MOCVD-D", matQ: "fese", freeId: true, vizRecipe: true, idRe: "^R\\d+$" },
-    { id: "fese-wse2-mocvd", material: "FeSe-WSe₂", method: "MOCVD", description: "MOCVD로 성장한 FeSe-WSe₂ 헤테로 구조", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/fese", chamber: "MOCVD-D", matQ: "fese_wse2", freeId: true, vizRecipe: true, idRe: "^RH\\d+$", idExample: "R27" },   // 화면 예시는 display_id 기준(R27) — 서버 저장 ID 는 RH27
+    { id: "fese-wse2-mocvd", material: "FeSe-WSe₂ / Sapphire", serverName: "FeSe-WSe₂", method: "MOCVD", description: "MOCVD로 성장한 FeSe-WSe₂ 헤테로 구조", status: "available", apiBase: "https://qs-data-lab-production.up.railway.app/fese", chamber: "MOCVD-D", matQ: "fese_wse2", freeId: true, vizRecipe: true, idRe: "^RH\\d+$", idExample: "R27" },   // 화면 예시는 display_id 기준(R27) — 서버 저장 ID 는 RH27
     // CuCrS₂ — TCVD-B. 통합 백엔드(공용 루트)에 연결. 샘플명은 CCS+숫자(CCS1, CCS12).
     // idPrefix 로 소속을 가리므로 다른 세트(SH·SHB·SHZ·GS…)와 섞이지 않는다.
     // 소속 판정은 InGaSe(GS) 와 같은 접단사 전용 방식 — 접단사 세트는 0채움을 안 하므로 CCS1·CCS12 가 그대로 유지된다.
